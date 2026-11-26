@@ -22,7 +22,7 @@ Proyek ini dibuat untuk **Tugas Besar Pemrograman Dasar**, Teknik Komputer, UPI 
 ## Cara Menjalankan
 
 ```bash
-git clone https://github.com/<username>/pembagi-jobdesc-tim.git
+git clone https://github.com/nabiru7/jobdesc-splitter.git
 cd pembagi-jobdesc-tim
 python src/gui.py      # versi tampilan (GUI)
 python src/cli.py      # versi terminal
