@@ -11,7 +11,7 @@ diuji sendiri dan urutannya bisa dirangkai di alokasi_semua.
 """
 
 
-# 1) -------------------------------------------------------------
+# 1) fungsi untuk memfilter anggota yang sudah penuh kuota
 def filter_kuota(daftar_anggota, kuota_maks):
     sisa = [] 
     for a in daftar_anggota:
@@ -26,15 +26,13 @@ def filter_kuota(daftar_anggota, kuota_maks):
 # variabel a digunakan untuk menampung setiap anggota dalam daftar_anggota.
 # jika jumlah tugas anggota kurang dari kuota_maks, anggota tersebut ditambahkan ke dalam list sisa.
 
-# 2) -------------------------------------------------------------
+# 2) fungsi untuk memfilter anggota yang memiliki skor kompetensi minimal
 def filter_kompetensi(kandidat, id_skill, skor_minimal):
     if not kandidat:
         return [], False
     
-    # a. kumpulan kandidat yang punya skor skill >= skor_minimal
     lolos = [k for k in kandidat if k["skor"][id_skill] >= skor_minimal]
-    
-    # b. tentukan kolam dan flag butuh_pendampingan
+
     if not lolos:
         kolam = kandidat
         butuh_pendampingan = True
@@ -42,14 +40,12 @@ def filter_kompetensi(kandidat, id_skill, skor_minimal):
         kolam = lolos
         butuh_pendampingan = False
         
-    # c. tentukan skor skill
+ 
     tertinggi = max(k["skor"][id_skill] for k in kolam)
-    
-    # d. kumpulkan kandidat yang punya skor skill tertinggi
     list_terbaik = [k for k in kolam if k["skor"][id_skill] == tertinggi]
     return list_terbaik, butuh_pendampingan
 
-# 3) -------------------------------------------------------------
+# 3) fungsi untuk memfilter kandidat yang memiliki beban tugas paling sedikit
 def tiebreak_beban(kandidat):
     terendah = kandidat[0]["jml_tugas"]
     for k in kandidat:
@@ -58,24 +54,21 @@ def tiebreak_beban(kandidat):
     return [k for k in kandidat if k["jml_tugas"] == terendah]
 
 
-# 4) -------------------------------------------------------------
+# 4) fungsi untuk memfilter kandidat yang memiliki skor spesialisasi paling tinggi
 def tiebreak_spesialis(kandidat):
-    # simpan skor paling rendah tiap kandidat (spesialis > generalis)
     if not kandidat:
         return []
     terendah = min(sum(k["skor"]) for k in kandidat)
     return [k for k in kandidat if sum(k["skor"]) == terendah]
 
 
-# 5) -------------------------------------------------------------
+# 5) fungsi untuk menentukan pemenang akhir dari kandidat yang tersisa
 def penentu_akhir(kandidat):
-    # jika masih seri, pilih kandidat pertama (urut input)
     return kandidat[0]
 
 
-# 6) -------------------------------------------------------------
+# 6) fungsi utama untuk mengalokasikan semua jobdesc ke anggota
 def alokasi_semua(jobdesc_terurut, daftar_anggota, skor_minimal, kuota_maks):
-    # bagikan semua jobdesc ke anggota, return daftar_anggota yang sudah diisi tugas
     for job in jobdesc_terurut:
         id_skill = job["id_skill"]
         
@@ -97,7 +90,7 @@ def alokasi_semua(jobdesc_terurut, daftar_anggota, skor_minimal, kuota_maks):
     return daftar_anggota
 
 
-
+# untuk memudahkan pengujian manual: jalankan python src/logic/seleksi.py, dan lihat hasilnya.
 if __name__ == "__main__":
     from _cek import cek
 

@@ -12,32 +12,123 @@ from logic.penyimpanan import simpan_data, muat_data
 from logic.seleksi import alokasi_semua
 from logic.output import format_rekap
 
+# Lokasi berkas data (relatif terhadap folder utama proyek)
+BERKAS_DATA = "data/data_tim.txt"
 
-# CONTOH GENERIK fungsi input berulang sampai valid (hapus kalau sudah paham):
-#
-#   def minta_umur():
-#       while True:
-#           teks = input("Umur (0-120): ")
-#           if teks.isdigit() and 0 <= int(teks) <= 120:
-#               return int(teks)
-#           print("Input tidak valid, coba lagi.")
-#
-# Pola ini bisa dipakai untuk: skor minimal, jumlah anggota, urgensi, dll.
-# Buat 1-2 fungsi bantu seperti ini di atas main() supaya main() tetap rapi.
+# 1. Fungsi utilitas untuk input Y/N pada terminal. Mengembalikan True untuk Y, False untuk N.
+def minta_ya_tidak(pertanyaan):
+    while True:
+        teks = input(f"{pertanyaan} (Y/N)? ").strip().upper()
+        if teks in ["Y", "N"]:
+            return teks == "Y"
+        print("Input tidak valid, coba lagi. Masukkan Y atau N.")
+            
+# 2. Fungsi utilitas untuk input angka bulat positif. Mengembalikan angka.
+def minta_angka(pertanyaan, minimal, maksimal):
+    while True:
+        teks = input(pertanyaan).strip()
+        if teks.isdigit() and minimal <= int(teks) <= maksimal:
+            return int(teks)
+        print(f"Input tidak valid, coba lagi. Masukkan angka antara {minimal} dan {maksimal}.")
 
+# 3. Fungsi untuk input data anggota (satu baris per anggota).
+#    Jika boleh_kosong=True, menekan Enter pada baris kosong berarti "selesai" (mengembalikan None).
+def minta_anggota(kriteria, boleh_kosong=False):
+    jumlah_kriteria = len(kriteria)
+    contoh = "Budi " + " ".join(["3"] * jumlah_kriteria)
+    akhiran = " [Enter = selesai]" if boleh_kosong else ""
+    while True:
+        baris = input(f"Anggota (Nama + {jumlah_kriteria} skor 1-5 urut: {', '.join(kriteria)}), contoh '{contoh}'{akhiran}: ")
+        if baris.strip() == "" and boleh_kosong:
+            return None
+        hasil = parse_baris_anggota(baris, jumlah_kriteria)
+        if hasil is not None:
+            return hasil
+        print(f"Format salah. Tulis nama lalu {jumlah_kriteria} skor angka 1-5, dipisah spasi.")
+
+# 4. Fungsi untuk input satu jobdesc dalam SATU baris: nama, skill, urgensi
+#    Jika boleh_kosong=True, menekan Enter pada baris kosong berarti "selesai" (mengembalikan None).
+def minta_jobdesc(kriteria, boleh_kosong=False):
+    contoh = f"Bikin laporan, {kriteria[0]}, 1"
+    akhiran = " [Enter = selesai]" if boleh_kosong else ""
+    while True:
+        baris = input(f"Jobdesc (nama, skill, urgensi 1-3), contoh '{contoh}'{akhiran}: ").strip()
+        if baris == "" and boleh_kosong:
+            return None
+        bagian = [b.strip() for b in baris.split(",")]
+        if (len(bagian) == 3 and bagian[0] != "" and bagian[1] in kriteria
+                and bagian[2].isdigit() and 1 <= int(bagian[2]) <= 3):
+            return {"nama": bagian[0], "urgensi": int(bagian[2]), "skill": bagian[1],
+                    "id_skill": kriteria.index(bagian[1])}
+        print(f"Format salah. Tulis: nama, skill, urgensi. Skill dari: {', '.join(kriteria)}; urgensi 1-3.")
+
+def input_baru():
+    # 1. Input kriteria
+    kriteria = []
+    while True:
+        teks = input("Masukkan kriteria (pisahkan dengan koma, misal: Python,SQL,HTML): ")
+        kriteria = [k.strip() for k in teks.split(",") if k.strip()]
+        if kriteria:
+            break
+        print("Kriteria tidak boleh kosong, coba lagi.")
+
+    # 1b. Input skor minimal (skala skor 1-5)
+    skor_minimal = minta_angka("Skor minimal (1-5): ", 1, 5)
+    
+    # 2. Input anggota (Enter pada baris kosong = selesai, minimal 1 anggota)
+    daftar_anggota = []
+    while True:
+        anggota = minta_anggota(kriteria, boleh_kosong=len(daftar_anggota) > 0)
+        if anggota is None:
+            break
+        daftar_anggota.append(anggota)
+    
+    # 3. Input jobdesc (Enter pada baris kosong = selesai, minimal 1 jobdesc)
+    daftar_jobdesc = []
+    while True:
+        jobdesc = minta_jobdesc(kriteria, boleh_kosong=len(daftar_jobdesc) > 0)
+        if jobdesc is None:
+            break
+        daftar_jobdesc.append(jobdesc)
+    
+    return kriteria, skor_minimal, daftar_jobdesc, daftar_anggota
 
 def main():
-    # LANGKAH (tulis kode per langkah, jalankan, baru lanjut):
-    #  1. Tanya: muat dari berkas atau input baru? (muat_data bisa mengembalikan None)
-    #  2. Input kriteria (urut prioritas) dan skor minimal
-    #  3. Input jobdesc: nama, skill (harus ada di kriteria), urgensi 1-3; bentuk dict sesuai kontrak
-    #  4. Input anggota: baca satu baris "Nama s1 s2 s3" -> parse_baris_anggota
-    #     (None = salah format -> minta ulang)
-    #  5. validasi_semua_input -> kalau (False, pesan): tampilkan pesan, jangan lanjut
-    #  6. isi total_skor tiap anggota, hitung kuota, urutkan jobdesc, alokasi_semua
-    #  7. print(format_rekap(...)); tawarkan simpan_data
-    raise NotImplementedError
+    # 0. Muat dari berkas atau input baru
+    data = None
+    if minta_ya_tidak("Muat data dari file"):
+        data = muat_data(BERKAS_DATA)
+        if data is None:
+            print("Gagal memuat data. Silakan input baru.")
+        else:
+            print("Data berhasil dimuat.")
 
+    if data is None:
+        data = input_baru()
 
+    # 5. Validasi semua input
+    kriteria, skor_minimal, daftar_jobdesc, daftar_anggota = data
+
+    ok, pesan = validasi_semua_input(kriteria, daftar_anggota, daftar_jobdesc)
+    if not ok:
+        print(f"Validasi gagal: {pesan}")
+        return
+
+    # 6. Isi total_skor, hitung kuota, urutkan jobdesc, alokasi
+    for anggota in daftar_anggota:
+        anggota["total_skor"] = hitung_total_skor(anggota["skor"])
+
+    kuota = hitung_kuota_maks(len(daftar_jobdesc), len(daftar_anggota))
+    daftar_jobdesc = urutkan_jobdesc(daftar_jobdesc)
+    hasil = alokasi_semua(daftar_jobdesc, daftar_anggota, skor_minimal, kuota)
+
+    # 7. Tampilkan rekap, lalu tawarkan simpan
+    print(format_rekap(hasil))
+
+    if minta_ya_tidak("Simpan data ke file"):
+        simpan_data(BERKAS_DATA, kriteria, skor_minimal, daftar_jobdesc, daftar_anggota)
+        print("Data berhasil disimpan.")
+        
 if __name__ == "__main__":
     main()
+# ini untuk memudahkan pengujian manual: jalankan python src/cli.py, input Y/N, dan lihat hasilnya.
