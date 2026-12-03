@@ -13,73 +13,89 @@ diuji sendiri dan urutannya bisa dirangkai di alokasi_semua.
 
 # 1) -------------------------------------------------------------
 def filter_kuota(daftar_anggota, kuota_maks):
-    """Buang anggota yang jml_tugas >= kuota_maks. Return list sisa."""
-    # HINT: for + if + append ke list hasil baru. Jangan menghapus dari list asli
-    #       saat sedang di-for (sumber bug klasik).
-    raise NotImplementedError
+    sisa = [] 
+    for a in daftar_anggota:
+        if a["jml_tugas"] < kuota_maks:
+            sisa.append(a)
+    return sisa
 
+# penjelasan:
+# def adalah fungsi yg memiliki parameter variabel daftar_anggota dan kuota_maks.
+# [] atau array kosong digunakan untuk menampung anggota yang lolos filter kuota.
+# loop for digunakan untuk memeriksa setiap anggota dalam daftar_anggota.
+# variabel a digunakan untuk menampung setiap anggota dalam daftar_anggota.
+# jika jumlah tugas anggota kurang dari kuota_maks, anggota tersebut ditambahkan ke dalam list sisa.
 
 # 2) -------------------------------------------------------------
 def filter_kompetensi(kandidat, id_skill, skor_minimal):
-    """Return (list_terbaik, butuh_pendampingan).
-    list_terbaik = semua kandidat yang skornya sama-sama tertinggi pada skill itu."""
-    # HINT (pecah jadi 4 langkah, tulis sebagai komentar dulu baru kode):
-    #   a. kumpulkan kandidat dengan skor[id_skill] >= skor_minimal  -> `lolos`
-    #   b. kalau `lolos` kosong: kolam = kandidat, flag = True ; kalau tidak: kolam = lolos, flag = False
-    #   c. cari skor tertinggi di `kolam`
-    #   d. kumpulkan SEMUA di `kolam` yang skornya == skor tertinggi (itulah yang "seri")
-    #
-    # CONTOH SERUPA untuk langkah c-d: memilih kurir dengan rating tertinggi,
-    # tetapi yang seri tetap dibawa ke tahap berikutnya
-    #
-    #   def kurir_terbaik(daftar):
-    #       tertinggi = 0
-    #       for k in daftar:
-    #           if k["rating"] > tertinggi:
-    #               tertinggi = k["rating"]
-    #       return [k for k in daftar if k["rating"] == tertinggi]
-    #
-    # Catatan: dengan kuota yang dibulatkan ke atas, `kandidat` seharusnya tidak pernah
-    # kosong. Tetap pikirkan apa yang terjadi bila kosong.
-    raise NotImplementedError
-
+    if not kandidat:
+        return [], False
+    
+    # a. kumpulan kandidat yang punya skor skill >= skor_minimal
+    lolos = [k for k in kandidat if k["skor"][id_skill] >= skor_minimal]
+    
+    # b. tentukan kolam dan flag butuh_pendampingan
+    if not lolos:
+        kolam = kandidat
+        butuh_pendampingan = True
+    else:
+        kolam = lolos
+        butuh_pendampingan = False
+        
+    # c. tentukan skor skill
+    tertinggi = max(k["skor"][id_skill] for k in kolam)
+    
+    # d. kumpulkan kandidat yang punya skor skill tertinggi
+    list_terbaik = [k for k in kolam if k["skor"][id_skill] == tertinggi]
+    return list_terbaik, butuh_pendampingan
 
 # 3) -------------------------------------------------------------
 def tiebreak_beban(kandidat):
-    """Dari yang seri, simpan yang jml_tugas PALING SEDIKIT (bisa lebih dari satu)."""
-    # HINT: pola sama dengan langkah c-d di filter_kompetensi, tetapi mencari yang TERENDAH.
-    raise NotImplementedError
+    terendah = kandidat[0]["jml_tugas"]
+    for k in kandidat:
+        if k["jml_tugas"] < terendah:
+            terendah = k["jml_tugas"]
+    return [k for k in kandidat if k["jml_tugas"] == terendah]
 
 
 # 4) -------------------------------------------------------------
 def tiebreak_spesialis(kandidat):
-    """Simpan yang total_skor PALING RENDAH (spesialis dipilih dulu daripada generalis)."""
-    # HINT: lagi pola "cari nilai terendah lalu kumpulkan yang sama".
-    #       Pikirkan: apakah tiga fungsi mirip ini bisa berbagi satu fungsi bantu
-    #       (mis. _ambil_terendah(kandidat, kunci))? Itu opsional, boleh dikerjakan belakangan.
-    raise NotImplementedError
+    # simpan skor paling rendah tiap kandidat (spesialis > generalis)
+    if not kandidat:
+        return []
+    terendah = min(sum(k["skor"]) for k in kandidat)
+    return [k for k in kandidat if sum(k["skor"]) == terendah]
 
 
 # 5) -------------------------------------------------------------
 def penentu_akhir(kandidat):
-    """Masih seri? Pilih yang urutan inputnya paling awal. Return SATU anggota."""
-    # HINT: urutan input = urutan di list. Kalau list-mu tidak diacak oleh fungsi
-    #       sebelumnya, "paling awal" itu mudah dicari. Pastikan tiap filter di atas
-    #       menjaga urutan aslinya.
-    raise NotImplementedError
+    # jika masih seri, pilih kandidat pertama (urut input)
+    return kandidat[0]
 
 
 # 6) -------------------------------------------------------------
 def alokasi_semua(jobdesc_terurut, daftar_anggota, skor_minimal, kuota_maks):
-    """Bagikan semua jobdesc. Return daftar_anggota yang sudah terisi tugasnya."""
-    # HINT: for tiap jobdesc, rangkai 5 fungsi di atas secara berurutan
-    #       (hasil satu fungsi jadi masukan fungsi berikutnya).
-    #       Setelah dapat pemenang: pemenang["jml_tugas"] += 1 dan
-    #       pemenang["tugas"].append({"nama": ..., "skor": skor pemenang pada skill itu,
-    #                                 "butuh_pendampingan": flag dari filter_kompetensi})
-    #       Karena dict itu "dibagi bersama", mengubah pemenang otomatis mengubah isi
-    #       daftar_anggota (jelaskan kenapa begitu, nanti bisa ditanya saat review).
-    raise NotImplementedError
+    # bagikan semua jobdesc ke anggota, return daftar_anggota yang sudah diisi tugas
+    for job in jobdesc_terurut:
+        id_skill = job["id_skill"]
+        
+        lolos_kuota = filter_kuota(daftar_anggota, kuota_maks)
+        lolos_kompetensi, butuh_pendampingan = filter_kompetensi(
+            lolos_kuota, id_skill, skor_minimal
+            )
+        lolos_beban = tiebreak_beban(lolos_kompetensi)
+        lolos_spesialis = tiebreak_spesialis(lolos_beban)
+        pemenang = penentu_akhir(lolos_spesialis)
+        
+        pemenang["jml_tugas"] += 1
+        pemenang["tugas"].append({
+            "nama": job["nama"],
+            "skor": pemenang["skor"][id_skill],
+            "butuh_pendampingan": butuh_pendampingan
+        })
+        
+    return daftar_anggota
+
 
 
 if __name__ == "__main__":
@@ -104,3 +120,14 @@ if __name__ == "__main__":
         return [(x["nama"], [t["nama"] for t in x["tugas"]]) for x in hasil]
 
     cek("alokasi_semua", _skenario, (), [("Ani", ["J1"]), ("Budi", ["J2"])])
+
+# DOKUMENTASI
+# penjelasan if __name__ == "__main__":
+# Setiap file Python punya variabel otomatis bernama __name__.
+# - Kalau file dijalankan langsung (python3 src/logic/seleksi.py),
+#   isi __name__ adalah "__main__".
+# - Kalau file di-import file lain (misalnya oleh cli.py),
+#   isi __name__ adalah nama filenya ("seleksi"), bukan "__main__".
+# Jadi baris if di bawah artinya: "jalankan blok tes ini hanya kalau
+# file ini dijalankan langsung". Saat di-import, blok tes dilewati,
+# sehingga tes tidak ikut tampil di program utama.
