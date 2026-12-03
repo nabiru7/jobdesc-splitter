@@ -12,18 +12,7 @@ ATURAN: fungsi di sini hanya MENGEMBALIKAN teks (return), tidak boleh print().
 # ---------------------------------------------------------------
 def buat_bar(skor, maks=5):
     """buat_bar(4) -> "[■■■■□] 4/5" """
-    # HINT: teks bisa dikali angka:  "ab" * 3  -> "ababab"
-    #       jumlah kotak isi = skor, jumlah kotak kosong = maks - skor.
-    #
-    # CONTOH SERUPA: bar progres unduhan "[#####-----] 50%"
-    #
-    #   def buat_progres(persen):
-    #       isi = persen // 10                    # tiap 10% = 1 kotak
-    #       return "[" + "#" * isi + "-" * (10 - isi) + "] " + str(persen) + "%"
-    #
-    # Tips: karakter ■ dan □ bisa langsung kamu copy-paste ke dalam tanda kutip.
-    # Menggabung teks + angka: pakai str(angka) atau f-string, contoh f"{skor}/{maks}"
-    raise NotImplementedError
+    return "[" + "■" * skor + "□" * (maks - skor) + "] " + str(skor) + "/" + str(maks)
 
 
 # ---------------------------------------------------------------
@@ -46,7 +35,24 @@ def format_rekap(daftar_anggota):
     #           for nama, harga in toko["item"]:
     #               baris.append(f"  - {nama}: Rp{harga}")
     #       return "\n".join(baris)
-    raise NotImplementedError
+    baris = []
+
+    for anggota in daftar_anggota:
+        baris.append("Nama: " + anggota["nama"])
+
+        if not anggota["tugas"]:
+            baris.append("  (belum ada tugas)")
+
+        for tugas in anggota["tugas"]:
+            nama = tugas["nama"]
+            skor = tugas["skor"]
+
+            baris.append(f"  - {nama}: {buat_bar(skor)}")
+
+            if tugas["butuh_pendampingan"]:
+                baris.append("    [!] Butuh Pendampingan")
+
+    return "\n".join(baris)
 
 
 if __name__ == "__main__":
