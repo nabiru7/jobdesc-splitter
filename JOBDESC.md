@@ -12,15 +12,6 @@ Dokumen ini berisi pembagian tugas tiap anggota dan **blok tugas** yang bisa dit
 | Nabeel Wiguna Rahman | Anggota | `src/logic/praproses.py` | `hitung_total_skor`, `hitung_kuota_maks`, `urutkan_jobdesc` |
 | Elvan Firdaus Gunandar | Anggota | `src/logic/output.py` + dataset contoh + bahan laporan | `buat_bar`, `format_rekap` |
  
-## Cara memakai blok tugas
- 
-1. Buka Copilot Chat.
-2. Paste **Prompt Dasar** (dari ketua) lebih dulu.
-3. Di pesan yang sama, paste **blok tugasmu** dari bawah.
-4. Ulangi langkah 2-3 setiap memulai sesi chat baru.
-5. Kerjakan di branch pribadi yang dibuat dari `dev`, lalu buka Pull Request ke `dev`.
----
- 
 ## Iurie Nabiil: `src/logic/seleksi.py` dan integrasi
  
 ```
