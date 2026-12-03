@@ -32,7 +32,6 @@ def filter_kompetensi(kandidat, id_skill, skor_minimal):
         return [], False
     
     lolos = [k for k in kandidat if k["skor"][id_skill] >= skor_minimal]
-
     if not lolos:
         kolam = kandidat
         butuh_pendampingan = True
