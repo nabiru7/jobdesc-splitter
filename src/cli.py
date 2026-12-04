@@ -155,6 +155,18 @@ def input_baru():
     
     return kriteria, skor_minimal, daftar_jobdesc, daftar_anggota
 
+'''
+Penjelasan:
+- input_baru: fungsi untuk meminta input semua data baru dari pengguna.
+- kriteria: list yang berisi nama-nama kriteria yang digunakan untuk menilai anggota dan jobdesc.
+- skor_minimal: integer yang menyimpan skor minimal yang diperbolehkan
+- daftar_anggota: list yang berisi dictionary data anggota yang diinput oleh pengguna.
+- daftar_jobdesc: list yang berisi dictionary data jobdesc yang diinput oleh pengguna.
+- while True: loop yang terus berjalan sampai pengguna memberikan input yang valid untuk kriteria, anggota  dan jobdesc.
+- minta_anggota: memanggil fungsi untuk meminta input data anggota.
+- minta_jobdesc: memanggil fungsi untuk meminta input data jobdesc.
+- return: mengembalikan tuple yang berisi kriteria, skor_minimal, daftar_jobdesc, dan daftar_anggota.
+'''
 
 
 #   Fungsi utama: jalankan seluruh alur program
@@ -193,6 +205,23 @@ def main():
     if minta_ya_tidak("Simpan data ke file"):
         simpan_data(BERKAS_DATA, kriteria, skor_minimal, daftar_jobdesc, daftar_anggota)
         print("Data berhasil disimpan.")
+        
+'''
+Penjelasan:
+- main: fungsi utama yang menjalankan seluruh alur program.
+- data: variabel yang menyimpan data yang dimuat dari file atau input baru.
+- minta_ya_tidak: memanggil fungsi untuk meminta input Y/N dari pengguna
+- muat_data: memanggil fungsi untuk memuat data dari file.
+- input_baru: memanggil fungsi untuk meminta input semua data baru dari pengguna.
+- validasi_semua_input: memanggil fungsi untuk memvalidasi semua input yang diberikan
+- hitung_total_skor: memanggil fungsi untuk menghitung total skor setiap anggota.
+- hitung_kuota_maks: memanggil fungsi untuk menghitung kuota maksimal berdasarkan jumlah jobdesc dan anggota.
+- urutkan_jobdesc: memanggil fungsi untuk mengurutkan jobdesc berdasarkan urgensi dan skill.
+- alokasi_semua: memanggil fungsi untuk mengalokasikan semua jobdesc ke anggota.
+- format_rekap: memanggil fungsi untuk menampilkan rekap hasil alokasi.
+- simpan_data: memanggil fungsi untuk menyimpan data ke file jika pengguna memilih untuk menyimpan.
+'''
+        
         
 if __name__ == "__main__":
     main()
