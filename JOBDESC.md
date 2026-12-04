@@ -63,9 +63,32 @@ Selain kodenya, Elvan juga menyiapkan `data/contoh_data_tim.txt` (3 anggota, 3 k
 ---
  
 ## Catatan
- 
+
 - Satu orang satu file untuk menghindari konflik merge.
 - Jangan commit langsung ke `main` atau `dev`.
 - Kalau buntu lebih dari 30 menit, tanya di grup. Jangan memaksa Copilot memberi jawaban lengkap.
 - Saat review, siapa pun bisa diminta menjelaskan baris kodenya sendiri.
+
+## Catatan Progres dan Prioritas Berikutnya
+
+Catatan ini menggambarkan kondisi kode di working tree per 4 Desember 2026, bukan isi laporan PDF yang dibuat 26 November 2026.
+
+- **Sudah memiliki implementasi dan self-check:** seleksi/alokasi, validasi dasar, serta pembuatan bar dan rekap.
+- **Belum selesai:** tiga fungsi di `src/logic/praproses.py`, dua fungsi di `src/logic/penyimpanan.py`, dan `main()` di `src/gui.py`. Karena itu CLI belum berjalan utuh, meskipun alur pemanggilannya sudah tersedia.
+- **Belum ada integrasi pengujian menyeluruh:** jalankan self-check tiap modul, lalu tambahkan/siapkan pengujian alur input, alokasi, dan output setelah fungsi yang belum selesai dilengkapi.
+- **Urutan kerja yang disarankan:** tuntaskan praproses dan penyimpanan, uji CLI dari input hingga simpan/muat, lalu sambungkan GUI ke fungsi `src/logic/`. Jangan mulai modul relasi sebelum alur inti stabil.
+
+### Usulan Bentuk Fitur Relasi (Fase 2)
+
+Spesifikasi menyebut relasi `+/- 0,5` pada tugas kolaboratif, tetapi struktur data saat ini memberikan setiap jobdesc kepada **satu anggota** saja. Belum ada daftar rekan satu tugas, sehingga belum jelas relasi pasangan mana yang seharusnya memengaruhi hasil. Jangan menambahkan relasi ke algoritma Fase 1 sebelum keputusan ini disepakati.
+
+Jika fitur ini akan dibuat, bentuk minimal yang konsisten dengan spesifikasi adalah:
+
+1. Relasi bernilai `+0,5` (mendukung), `0` (netral/tidak diisi), atau `-0,5` (perlu dihindari), dan berlaku simetris untuk sepasang anggota.
+2. Relasi hanya relevan ketika sebuah jobdesc memang dikerjakan bersama. Data jobdesc perlu menunjukkan siapa rekan kolaborasinya; tanpa itu, jangan menganggap semua anggota tim sebagai rekan satu tugas.
+3. Terapkan penyesuaian hanya setelah kandidat memenuhi skor kompetensi minimal dan gunakan relasi sebagai pemutus seri/penyesuaian kecil, bukan untuk mengalahkan perbedaan kemampuan utama.
+4. Status “Butuh Pendampingan” tetap ditentukan dari skor kemampuan dasar, bukan skor relasi. Data relasi yang kosong diperlakukan netral.
+5. Jadikan fitur opsional dan nonaktif secara default; hasil Fase 1 harus tetap sama jika fitur tidak digunakan.
+
+**Pertanyaan keputusan sebelum implementasi:** apakah satu jobdesc memang dapat memiliki beberapa anggota/rekan kolaborasi? Jika jawabannya tidak, relasi sebaiknya tetap menjadi informasi/catatan tim dan tidak mengubah algoritma penentuan satu pemilik tugas.
  
