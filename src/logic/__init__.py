@@ -1,6 +1,8 @@
 """
+==========================================================
 KONTRAK DATA  (dibaca SEMUA anggota sebelum mulai ngoding)
 ==========================================================
+
 Supaya fungsi buatan orang berbeda bisa nyambung, semua pakai bentuk data ini.
 Kalau mau mengubah, sepakati dulu di grup, lalu ubah di sini.
 
