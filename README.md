@@ -6,12 +6,10 @@ Proyek ini dibuat untuk **Tugas Besar Pemrograman Dasar**, Teknik Komputer, UPI 
 
 ## Fitur
 
-- Prioritas ganda: prioritas kemampuan dan urgensi jobdesc (1 = kritikal sampai 3 = pendukung)
-- Penilaian kemampuan skala 1-5 dengan tampilan bar, contoh `[■■■■□] 4/5`
-- Skor minimal dengan peringatan `[!] Butuh Pendampingan` jika tidak ada kandidat yang memenuhi
-- Seleksi 4 tahap dengan tie-breaker berlapis (beban kerja, lalu spesialis/generalis)
-- Simpan dan muat data dari berkas `data_tim.txt` (pemisah `|`)
-- Modul relasi tim (+/- 0,5), *Fase 2*
+- Rancangan pembagian berdasarkan prioritas kemampuan dan urgensi jobdesc (1 = kritikal sampai 3 = pendukung)
+- Seleksi kandidat dengan kuota, skor kompetensi minimal, pemerataan beban, dan tie-breaker total skor
+- Validasi skor 1-5 dan pembuatan rekap dengan bar, contoh `[■■■■□] 4/5`
+- Rancangan penyimpanan lokal dengan pemisah `|` dan modul relasi tim (+/- 0,5) masih dalam pengembangan
 
 ## Teknologi
 
@@ -35,18 +33,44 @@ python src/cli.py      # versi terminal
 ```
 jobdesc-splitter/
 ├── src/
-│   ├── logic.py     # algoritma inti (tanpa print/input/tkinter)
+│   ├── logic/       # modul validasi, seleksi, praproses, output, penyimpanan
 │   ├── cli.py       # antarmuka terminal
-│   └── gui.py       # antarmuka tkinter
-├── data/            # contoh data_tim.txt
-├── docs/            # laporan dan flowchart
-├── tests/           # skenario uji
+│   └── gui.py       # antarmuka tkinter (belum selesai)
+├── data/            # contoh dan skenario data
+├── docs/            # spesifikasi dan laporan
+├── tests/           # skenario pengujian
 └── README.md
 ```
 
 ## Format Data
 
-(menyusul)
+Format yang direncanakan memakai satu baris per data dengan pemisah `|`:
+
+```text
+KRITERIA|Python|Desain|Laporan
+MINIMAL|3
+JOBDESC|Bikin tampilan|Desain|1
+ANGGOTA|Ani|4|2|3
+```
+
+**Catatan progres:** format ini sudah dicontohkan di berkas data, tetapi fungsi simpan/muat belum selesai. Lihat status implementasi di bawah sebelum mengandalkan fitur tersebut.
+
+## Status Implementasi
+
+Status berikut diperiksa dari kode di working tree pada 4 Desember 2026; ini bukan persentase penyelesaian dan bukan pembaruan laporan PDF.
+
+| Bagian | Status saat ini | Catatan |
+|--------|-----------------|---------|
+| Seleksi dan alokasi | Sebagian berjalan | Filter kuota, kompetensi, tie-breaker, dan alokasi memiliki self-check yang lulus. |
+| Validasi dan rekap | Sebagian berjalan | Validasi dasar, bar skor, dan format rekap memiliki self-check yang lulus. |
+| Pra-pemrosesan | Belum selesai | `hitung_total_skor`, `hitung_kuota_maks`, dan `urutkan_jobdesc` masih belum diimplementasikan. |
+| Simpan/muat data | Belum selesai | `simpan_data` dan `muat_data` masih belum diimplementasikan. |
+| CLI | Kerangka alur tersedia | Alur sudah dirangkai, tetapi belum dapat berjalan utuh karena bergantung pada pra-pemrosesan dan simpan/muat data yang belum selesai. |
+| GUI | Belum selesai | `main()` masih berupa stub. |
+| Relasi tim | Belum dimulai | Fitur Fase 2; perlu keputusan model kolaborasi sebelum dibuat. |
+| Pengujian | Terbatas | Saat ini ada self-check di modul; belum ada rangkaian uji integrasi otomatis yang lengkap. |
+
+Laporan di [`docs/Laporan_Progress1.pdf`](docs/Laporan_Progress1.pdf) mencatat kondisi per 26 November 2026, sehingga angka dan status di dalamnya perlu diperbarui saat laporan berikutnya disusun.
 
 ## Tim - Kelompok 7
 
@@ -177,5 +201,5 @@ Jika muncul konflik, jangan panik: beri tahu ketua di grup sebelum menimpa apa p
 4. Ketua menggabungkan `dev` ke `main` saat versi sudah stabil.
 5. Sebelum mulai kerja, selalu `git pull` di branch `dev` dulu.
 6. Satu orang satu modul/file untuk menghindari konflik.
-7. Logika hanya boleh ada di `logic.py`; tampilan di `cli.py` dan `gui.py`.
+7. Logika hanya boleh ada di `src/logic/`; tampilan di `cli.py` dan `gui.py`.
 8. Pesan commit singkat dengan awalan `feat:`, `fix:`, `docs:`, atau `test:`.
