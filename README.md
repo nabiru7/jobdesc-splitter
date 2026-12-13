@@ -53,7 +53,7 @@ JOBDESC|Bikin tampilan|Desain|1
 ANGGOTA|Ani|4|2|3
 ```
 
-**Catatan:** format di atas adalah rancangan penyimpanan. Fungsi `simpan_data` dan `muat_data` masih menunggu implementasi yang dapat digunakan.
+**Catatan:** format di atas adalah format penyimpanan yang digunakan oleh `simpan_data` dan `muat_data`.
 
 ## Status Implementasi
 
@@ -64,7 +64,7 @@ Status berikut diperiksa dari kode di working tree pada 13 Desember 2026; ini bu
 | Seleksi dan alokasi | Sebagian berjalan | Filter kuota, kompetensi, tie-breaker, dan alokasi memiliki self-check yang lulus. |
 | Validasi dan rekap | Sebagian berjalan | Validasi dasar, bar skor, dan format rekap memiliki self-check yang lulus. |
 | Pra-pemrosesan | Selesai | `hitung_total_skor`, `hitung_kuota_maks`, dan `urutkan_jobdesc` sudah diimplementasikan dan self-check lulus. |
-| Simpan/muat data | Belum selesai | `simpan_data` dan `muat_data` masih belum diimplementasikan di working tree maupun remote branch `fitur/penyimpanan`. |
+| Simpan/muat data | Selesai | `simpan_data` dan `muat_data` diambil dari remote branch `fitur/penyimpanan` dan self-check lulus. |
 | CLI | Sebagian berjalan | Kerangka alur tersedia, tetapi penyimpanan dan pemuatan masih belum dapat digunakan. |
 | GUI | Sebagian berjalan | `main()` dan tampilan tersedia, tetapi alur GUI juga bergantung pada modul penyimpanan dan integrasi yang belum lengkap. |
 | Relasi tim | Belum dimulai | Fitur Fase 2; perlu keputusan model kolaborasi sebelum dibuat. |
