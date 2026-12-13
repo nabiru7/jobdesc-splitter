@@ -9,7 +9,7 @@ Proyek ini dibuat untuk **Tugas Besar Pemrograman Dasar**, Teknik Komputer, UPI 
 - Rancangan pembagian berdasarkan prioritas kemampuan dan urgensi jobdesc (1 = kritikal sampai 3 = pendukung)
 - Seleksi kandidat dengan kuota, skor kompetensi minimal, pemerataan beban, dan tie-breaker total skor
 - Validasi skor 1-5 dan pembuatan rekap dengan bar, contoh `[■■■■□] 4/5`
-- Rancangan penyimpanan lokal dengan pemisah `|` dan modul relasi tim (+/- 0,5) masih dalam pengembangan
+- Format penyimpanan lokal dirancang dengan pemisah `|`; modul relasi tim (+/- 0,5) masih dalam pengembangan
 
 ## Teknologi
 
@@ -35,7 +35,7 @@ jobdesc-splitter/
 ├── src/
 │   ├── logic/       # modul validasi, seleksi, praproses, output, penyimpanan
 │   ├── cli.py       # antarmuka terminal
-│   └── gui.py       # antarmuka tkinter (belum selesai)
+│   └── gui.py       # antarmuka tkinter
 ├── data/            # contoh dan skenario data
 ├── docs/            # spesifikasi dan laporan
 ├── tests/           # skenario pengujian
@@ -53,20 +53,20 @@ JOBDESC|Bikin tampilan|Desain|1
 ANGGOTA|Ani|4|2|3
 ```
 
-**Catatan progres:** format ini sudah dicontohkan di berkas data, tetapi fungsi simpan/muat belum selesai. Lihat status implementasi di bawah sebelum mengandalkan fitur tersebut.
+**Catatan:** format di atas adalah rancangan penyimpanan. Fungsi `simpan_data` dan `muat_data` masih menunggu implementasi yang dapat digunakan.
 
 ## Status Implementasi
 
-Status berikut diperiksa dari kode di working tree pada 4 Desember 2026; ini bukan persentase penyelesaian dan bukan pembaruan laporan PDF.
+Status berikut diperiksa dari kode di working tree pada 13 Desember 2026; ini bukan persentase penyelesaian dan bukan pembaruan laporan PDF.
 
 | Bagian | Status saat ini | Catatan |
 |--------|-----------------|---------|
 | Seleksi dan alokasi | Sebagian berjalan | Filter kuota, kompetensi, tie-breaker, dan alokasi memiliki self-check yang lulus. |
 | Validasi dan rekap | Sebagian berjalan | Validasi dasar, bar skor, dan format rekap memiliki self-check yang lulus. |
-| Pra-pemrosesan | Belum selesai | `hitung_total_skor`, `hitung_kuota_maks`, dan `urutkan_jobdesc` masih belum diimplementasikan. |
-| Simpan/muat data | Belum selesai | `simpan_data` dan `muat_data` masih belum diimplementasikan. |
-| CLI | Kerangka alur tersedia | Alur sudah dirangkai, tetapi belum dapat berjalan utuh karena bergantung pada pra-pemrosesan dan simpan/muat data yang belum selesai. |
-| GUI | Belum selesai | `main()` masih berupa stub. |
+| Pra-pemrosesan | Selesai | `hitung_total_skor`, `hitung_kuota_maks`, dan `urutkan_jobdesc` sudah diimplementasikan dan self-check lulus. |
+| Simpan/muat data | Belum selesai | `simpan_data` dan `muat_data` masih belum diimplementasikan di working tree maupun remote branch `fitur/penyimpanan`. |
+| CLI | Sebagian berjalan | Kerangka alur tersedia, tetapi penyimpanan dan pemuatan masih belum dapat digunakan. |
+| GUI | Sebagian berjalan | `main()` dan tampilan tersedia, tetapi alur GUI juga bergantung pada modul penyimpanan dan integrasi yang belum lengkap. |
 | Relasi tim | Belum dimulai | Fitur Fase 2; perlu keputusan model kolaborasi sebelum dibuat. |
 | Pengujian | Terbatas | Saat ini ada self-check di modul; belum ada rangkaian uji integrasi otomatis yang lengkap. |
 

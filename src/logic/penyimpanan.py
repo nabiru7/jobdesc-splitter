@@ -17,17 +17,16 @@ Setelah format ini final, ISI bagian "Format Data" di README.md (itu tugasmu jug
 # ---------------------------------------------------------------
 def simpan_data(path, kriteria, skor_minimal, daftar_jobdesc, daftar_anggota):
     """Tulis semua data ke berkas teks."""
-    # HINT: with open(path, "w", encoding="utf-8") as f:  ... f.write("...\n")
-    #       "|".join(list_teks) menggabung list teks dengan pemisah "|".
-    #       Angka harus diubah ke teks dulu dengan str().
-    #
-    # CONTOH SERUPA: menyimpan daftar kontak, format  KONTAK|nama|nomor
-    #
-    #   def simpan_kontak(path, daftar):                # daftar = [("Budi", "0812")]
-    #       with open(path, "w", encoding="utf-8") as f:
-    #           for nama, nomor in daftar:
-    #               f.write("KONTAK|" + nama + "|" + nomor + "\n")
-    raise NotImplementedError
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("KRITERIA|" + "|".join(kriteria) + "\n")
+        f.write("MINIMAL|" + str(skor_minimal) + "\n")
+
+        for job in daftar_jobdesc:
+            f.write("JOBDESC|" + job["nama"] + "|" + job["skill"] + "|" + str(job["urgensi"]) + "\n")
+
+        for anggota in daftar_anggota:
+            skor_str = "|".join(str(s) for s in anggota["skor"])
+            f.write("ANGGOTA|" + anggota["nama"] + "|" + skor_str + "\n")
 
 
 # ---------------------------------------------------------------
@@ -36,29 +35,72 @@ def simpan_data(path, kriteria, skor_minimal, daftar_jobdesc, daftar_anggota):
 def muat_data(path):
     """Baca berkas. Return (kriteria, skor_minimal, daftar_jobdesc, daftar_anggota),
     atau None bila berkas tidak ada."""
-    # HINT 1: baca per baris: for baris in f:   lalu  baris.strip().split("|")
-    #         kata pertama (bagian[0]) menentukan jenis baris -> pakai if / elif.
-    # HINT 2: berkas tidak ada -> Python melempar FileNotFoundError (tangkap dengan try/except).
-    # HINT 3: data hasil baca harus sama bentuknya dengan kontrak data:
-    #         angka dikembalikan jadi int; jobdesc perlu "id_skill"
-    #         (posisi skill di list kriteria, kriteria.index(skill));
-    #         anggota perlu total_skor 0, jml_tugas 0, tugas [].
-    # HINT 4: baris kosong atau baris dengan awalan tak dikenal sebaiknya diabaikan.
-    #
-    # CONTOH SERUPA: membaca daftar kontak dari format di atas
-    #
-    #   def muat_kontak(path):
-    #       hasil = []
-    #       try:
-    #           with open(path, "r", encoding="utf-8") as f:
-    #               for baris in f:
-    #                   bagian = baris.strip().split("|")
-    #                   if bagian[0] == "KONTAK":
-    #                       hasil.append((bagian[1], bagian[2]))
-    #       except FileNotFoundError:
-    #           return None
-    #       return hasil
-    raise NotImplementedError
+    data_kriteria = []
+    skor_minimal = 1
+    daftar_jobdesc = []
+    daftar_anggota = []
+
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            for baris in f:
+                teks = baris.strip()
+                if not teks:
+                    continue
+
+                bagian = teks.split("|")
+                if bagian[0] == "KRITERIA":
+                    data_kriteria = bagian[1:]
+                elif bagian[0] == "MINIMAL":
+                    try:
+                        skor_minimal = int(bagian[1])
+                    except (ValueError, IndexError):
+                        return None
+                elif bagian[0] == "JOBDESC":
+                    if len(bagian) < 4:
+                        continue
+                    nama, skill, urgensi_str = bagian[1], bagian[2], bagian[3]
+                    try:
+                        urgensi = int(urgensi_str)
+                    except ValueError:
+                        continue
+                    if skill not in data_kriteria:
+                        continue
+                    id_skill = data_kriteria.index(skill)
+                    daftar_jobdesc.append({
+                        "nama": nama,
+                        "skill": skill,
+                        "urgensi": urgensi,
+                        "id_skill": id_skill
+                    })
+                elif bagian[0] == "ANGGOTA":
+                    if len(bagian) < 2 + len(data_kriteria):
+                        continue
+                    nama = bagian[1]
+                    skor_list = []
+                    valid_skor = True
+                    for skor_str in bagian[2:]:
+                        try:
+                            skor = int(skor_str)
+                            if not (1 <= skor <= 5):
+                                valid_skor = False
+                                break
+                            skor_list.append(skor)
+                        except ValueError:
+                            valid_skor = False
+                            break
+                    if not valid_skor or len(skor_list) != len(data_kriteria):
+                        continue
+                    daftar_anggota.append({
+                        "nama": nama,
+                        "skor": skor_list,
+                        "total_skor": 0,
+                        "jml_tugas": 0,
+                        "tugas": []
+                    })
+    except FileNotFoundError:
+        return None
+
+    return (data_kriteria, skor_minimal, daftar_jobdesc, daftar_anggota)
 
 
 if __name__ == "__main__":
