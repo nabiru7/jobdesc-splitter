@@ -1,3 +1,11 @@
+"""
+gui.py  --  Pemilik: Huda Saputra
+==================================
+Antarmuka desktop tkinter untuk aplikasi Jobdesc Splitter.
+GUI hanya memanggil fungsi dari src/logic/, tanpa logika pembagian di dalamnya.
+Jalankan dari folder utama proyek: python src/gui.py
+"""
+
 import tkinter as tk
 from tkinter import messagebox, ttk
 from logic.output import buat_bar, format_rekap
@@ -5,6 +13,7 @@ from logic.praproses import hitung_kuota_maks, hitung_total_skor, urutkan_jobdes
 from logic.seleksi import alokasi_semua
 from logic.validasi import parse_baris_anggota, validasi_semua_input, validasi_skor
 
+# Palet warna netral, font, preset kemampuan, label urgensi, dan gaya tombol
 W = {
     "bg": "#F4F5F7", "card": "#FFFFFF", "subtle": "#EAECEF", "border": "#D0D5DD",
     "text": "#181C20", "muted": "#4B5563", "primary": "#1F2937", "primary_fg": "#FFFFFF",
@@ -24,54 +33,66 @@ GAYA_BTN = {
 }
 
 # --- 1. Fungsi Bantu Komponen UI ---
+# Hapus seluruh widget anak sebelum merender ulang daftar atau kartu
 def bersihkan(p):
     for c in p.winfo_children(): c.destroy()
 
+# Ambil 1-2 huruf inisial nama untuk badge avatar pada kartu anggota
 def inisial(nama):
     k = nama.strip().split()
     return "?" if not k else (k[0][:2] if len(k) == 1 else k[0][0] + k[-1][0]).upper()
 
+# Buat wadah Frame dengan warna latar mengikuti induknya
 def box(p, bg=None, **pk):
     f = tk.Frame(p, bg=bg or p["bg"])
     if pk: f.pack(**pk)
     return f
 
+# Buat Label teks dengan warna dan font standar aplikasi
 def lbl(p, teks, fg="text", font=F_UI, bg=None, **kw):
     return tk.Label(p, text=teks, bg=bg or p["bg"], fg=W.get(fg, fg), font=font, **kw)
 
+# Buat Frame berbentuk kartu dengan garis tepi 1px
 def kartu(p, bg=W["card"], pad=(12, 10), **pk):
     f = tk.Frame(p, bg=bg, highlightthickness=1, highlightbackground=W["border"], padx=pad[0], pady=pad[1])
     if pk: f.pack(**pk)
     return f
 
+# Buat tombol datar konsisten (gaya: utama, aktif, sekunder, bahaya)
 def tombol(p, teks, cmd, gaya="sekunder", **kw):
     return tk.Button(p, text=teks, command=cmd, relief="flat", bd=0, cursor="hand2",
                      highlightthickness=1, highlightbackground=W["border"], **{"padx": 10, "pady": 5, **GAYA_BTN[gaya], **kw})
 
+# Buat kotak input teks yang otomatis menjalankan aksi saat menekan Enter
 def entri_box(p, cmd_enter, **pk):
     e = tk.Entry(p, font=F_UI, relief="solid", bd=1)
     e.bind("<Return>", lambda _e: cmd_enter())
     if pk: e.pack(**pk)
     return e
 
+# Sorot tombol yang sedang aktif dalam satu grup pilihan
 def tandai_aktif(peta, aktif):
     for k, b in peta.items(): b.config(**GAYA_BTN["aktif" if k == aktif else "sekunder"])
 
+# Buat barisan tombol pilihan (dipakai untuk skor minimal, urgensi, filter, dan skor anggota)
 def grup_pilih(p, opsi, aksi, padx=9, pady=4, gap=2):
     peta = {v: tombol(p, t, lambda val=v: aksi(val), padx=padx, pady=pady) for v, t in opsi}
     for b in peta.values(): b.pack(side=tk.LEFT, padx=gap)
     return peta
 
+# Buat baris header bagian dengan judul di kiri dan keterangan opsional di kanan
 def judul_baris(p, teks, kanan="", bg=None, pady=(0, 8)):
     h = box(p, bg=bg, fill=tk.X, pady=pady)
     lk = lbl(h, teks, font=F_TITLE); lk.pack(side=tk.LEFT)
     if kanan: lbl(h, kanan, fg="muted").pack(side=tk.RIGHT)
     return h, lk
 
+# Tampilkan pesan informasi saat daftar/data masih kosong
 def teks_kosong(p, pesan, dalam_kartu=False):
     w = kartu(p, fill=tk.X, pady=4) if dalam_kartu else p
     lbl(w, pesan, fg="muted", bg=W["card"] if dalam_kartu else W["bg"], pady=22).pack(fill=tk.X)
 
+# Buat bagian atas kartu berisi inisial, nama, subjudul, dan garis pemisah
 def header_card(card, nama, subjudul, font_sub=F_MONO):
     atas = box(card, fill=tk.X, pady=(0, 8))
     lbl(atas, inisial(nama), bg=W["subtle"], font=F_BOLD, width=4, pady=6).pack(side=tk.LEFT, padx=(0, 8))
@@ -81,6 +102,7 @@ def header_card(card, nama, subjudul, font_sub=F_MONO):
     tk.Frame(card, bg=W["border"], height=1).pack(fill=tk.X, pady=(0, 6))
     return atas
 
+# Buat area gulir vertikal (Canvas + Scrollbar) dengan dukungan mousewheel yang aman saat ditutup
 def area_scroll(p, bg=W["bg"]):
     wadah = box(p, bg=bg, fill=tk.BOTH, expand=True)
     cv = tk.Canvas(wadah, bg=bg, highlightthickness=0, bd=0)
@@ -101,6 +123,7 @@ def area_scroll(p, bg=W["bg"]):
     wadah.bind("<Destroy>", _unbind)
     return isi
 
+# Tampilkan daftar item dalam tata letak grid kartu 2 kolom
 def render_grid_cards(p, items, pesan_kosong, render_item):
     if not items: return teks_kosong(p, pesan_kosong, dalam_kartu=True)
     grid = box(p, bg=W["bg"], fill=tk.BOTH, expand=True)
@@ -111,6 +134,7 @@ def render_grid_cards(p, items, pesan_kosong, render_item):
         render_item(card, idx, item)
 
 
+# Bangun seluruh tampilan 4 tab pada jendela root
 def buat_gui(root):
     root.title("Jobdesc Splitter"); root.geometry("900x640"); root.minsize(760, 520); root.configure(bg=W["bg"])
     style = ttk.Style(root)
@@ -122,6 +146,7 @@ def buat_gui(root):
     style.map("App.TNotebook.Tab", background=[("selected", W["card"])], foreground=[("selected", W["text"])])
     style.map("TCombobox", fieldbackground=[("readonly", W["card"])], selectbackground=[("readonly", W["card"])], selectforeground=[("readonly", W["text"])])
 
+    # State terpusat aplikasi (menyimpan seluruh data input dan hasil pembagian)
     st = {"skor_min": 3, "kriteria": [], "jobdesc": [], "anggota": [], "urg": 1,
           "filter": 0, "skor_draft": [], "edit_idx": None, "hasil": None, "mode_teks": False}
     nb = ttk.Notebook(root, style="App.TNotebook"); nb.pack(fill=tk.BOTH, expand=True, padx=12, pady=12)
@@ -155,6 +180,7 @@ def buat_gui(root):
     _, lbl_jml_k = judul_baris(p_kanan, "Urutan Prioritas Aktif (0)", "Atas = paling prioritas")
     scr_k = area_scroll(p_kanan, bg=W["card"])
 
+    # Perbarui dropdown skill, form skor anggota, dan kartu saat daftar kemampuan berubah
     def sinkron_kriteria():
         render_kriteria()
         combo_skill["values"] = st["kriteria"]
@@ -169,6 +195,7 @@ def buat_gui(root):
         if nama_awal is None: entri_k.delete(0, tk.END)
         sinkron_kriteria()
 
+    # Geser urutan kemampuan (delta=-1 naik / +1 turun) atau hapus (delta=None) serentak dengan skor anggota
     def ubah_kriteria(idx, delta=None):
         daftar = (st["kriteria"], st["skor_draft"], *(a["skor"] for a in st["anggota"]))
         if delta is None:
@@ -207,6 +234,7 @@ def buat_gui(root):
     lbl(r_urg, "Urgensi:", fg="muted", font=F_BOLD).pack(side=tk.LEFT, padx=(0, 8))
     btn_urg = grup_pilih(r_urg, [(u, LBL_URG[u]) for u in (1, 2, 3)], lambda u: (st.update(urg=u), tandai_aktif(btn_urg, u)))
 
+    # Simpan data jobdesc baru ke state lalu perbarui daftar tampilan
     def tambah_jobdesc():
         nama, skill = entri_job.get().strip(), combo_skill.get().strip()
         if not nama or not skill: return messagebox.showwarning("Peringatan", "Nama jobdesc dan skill harus diisi.")
@@ -238,6 +266,7 @@ def buat_gui(root):
     # --- 4. Tab 3: Input Skor Anggota dan Tampilan Kartu per Anggota ---
     f_ang = kartu(tab3, fill=tk.X, pady=(0, 10))
     h_fa, lbl_mode_ang = judul_baris(f_ang, "Tambah Anggota Baru", pady=(0, 6))
+    # Atur form anggota antara mode tambah baru (idx=None) atau mode edit kartu terpilih
     def set_mode_edit(idx=None):
         st["edit_idx"] = idx; entri_ang.delete(0, tk.END)
         st["skor_draft"] = [3] * len(st["kriteria"]) if idx is None else list(st["anggota"][idx]["skor"])
@@ -263,6 +292,7 @@ def buat_gui(root):
                               lambda v, i=idx: (st["skor_draft"].__setitem__(i, v), tandai_aktif(btn_skor_draft[i], v)), padx=6, pady=2, gap=1)
             tandai_aktif(peta, st["skor_draft"][idx]); btn_skor_draft.append(peta)
 
+    # Validasi dan simpan anggota menggunakan parse_baris_anggota dari src/logic/validasi.py
     def simpan_anggota():
         nama = " ".join(entri_ang.get().strip().split())
         if not st["kriteria"] or not nama: return messagebox.showwarning("Peringatan", "Isi kemampuan di Tab 1 dan nama anggota terlebih dahulu.")
@@ -331,6 +361,7 @@ def buat_gui(root):
                     bg=W["warn_bg"] if bp else W["ok_bg"], fg="warn" if bp else "ok", font=F_BOLD, padx=6, pady=1).pack(side=tk.RIGHT)
         render_grid_cards(scr_h, st["hasil"]["anggota"], "", _isi)
 
+    # Alur utama pembagian tugas: validasi -> praproses -> alokasi -> format rekap (semua dari src/logic/)
     def bagi_tugas():
         if not validasi_skor(st["skor_min"]): return messagebox.showerror("Error", "Skor minimal harus angka bulat 1 sampai 5.")
         ok, pesan = validasi_semua_input(st["kriteria"], st["anggota"], st["jobdesc"])
@@ -351,6 +382,7 @@ def buat_gui(root):
     tandai_aktif(btn_urg, 1); tandai_aktif(btn_flt, 0)
     render_kriteria(); render_form_skor(); render_anggota(); pilih_min(3)
 
+# Titik masuk utama program saat dijalankan lewat `python src/gui.py`
 def main():
     root = tk.Tk(); buat_gui(root); root.mainloop()
 if __name__ == "__main__": main()
