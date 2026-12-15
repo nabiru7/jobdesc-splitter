@@ -17,6 +17,12 @@ Setelah format ini final, ISI bagian "Format Data" di README.md (itu tugasmu jug
 # ---------------------------------------------------------------
 def simpan_data(path, kriteria, skor_minimal, daftar_jobdesc, daftar_anggota):
     """Tulis semua data ke berkas teks."""
+    import os
+
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+
     with open(path, "w", encoding="utf-8") as f:
         f.write("KRITERIA|" + "|".join(kriteria) + "\n")
         f.write("MINIMAL|" + str(skor_minimal) + "\n")

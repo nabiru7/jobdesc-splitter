@@ -65,10 +65,10 @@ Status berikut diperiksa dari kode di working tree pada 13 Desember 2026; ini bu
 | Validasi dan rekap | Sebagian berjalan | Validasi dasar, bar skor, dan format rekap memiliki self-check yang lulus. |
 | Pra-pemrosesan | Selesai | `hitung_total_skor`, `hitung_kuota_maks`, dan `urutkan_jobdesc` sudah diimplementasikan dan self-check lulus. |
 | Simpan/muat data | Selesai | `simpan_data` dan `muat_data` diambil dari remote branch `fitur/penyimpanan` dan self-check lulus. |
-| CLI | Sebagian berjalan | Kerangka alur tersedia, tetapi penyimpanan dan pemuatan masih belum dapat digunakan. |
-| GUI | Sebagian berjalan | `main()` dan tampilan tersedia, tetapi alur GUI juga bergantung pada modul penyimpanan dan integrasi yang belum lengkap. |
+| CLI | Berjalan | Alur input, validasi, alokasi, rekap, penyimpanan, dan pemuatan dapat dijalankan. |
+| GUI | Berjalan | Tampilan, pembagian tugas, rekap, penyimpanan, dan pemuatan telah terhubung ke modul logika. |
 | Relasi tim | Belum dimulai | Fitur Fase 2; perlu keputusan model kolaborasi sebelum dibuat. |
-| Pengujian | Terbatas | Saat ini ada self-check di modul; belum ada rangkaian uji integrasi otomatis yang lengkap. |
+| Pengujian | Berjalan terbatas | Self-check modul dan uji integrasi dasar tersedia melalui `python -m unittest -v tests/index.py`; cakupan uji masih dapat diperluas. |
 
 Laporan di [`docs/Laporan_Progress1.pdf`](docs/Laporan_Progress1.pdf) mencatat kondisi per 26 November 2026, sehingga angka dan status di dalamnya perlu diperbarui saat laporan berikutnya disusun.
 

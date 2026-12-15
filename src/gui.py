@@ -10,8 +10,11 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 from logic.output import buat_bar, format_rekap
 from logic.praproses import hitung_kuota_maks, hitung_total_skor, urutkan_jobdesc
+from logic.penyimpanan import muat_data, simpan_data
 from logic.seleksi import alokasi_semua
 from logic.validasi import parse_baris_anggota, validasi_semua_input, validasi_skor
+
+BERKAS_DATA = "data/data_tim.txt"
 
 # Palet warna netral, font, preset kemampuan, label urgensi, dan gaya tombol
 W = {
@@ -376,8 +379,31 @@ def buat_gui(root):
             return messagebox.showinfo("Modul Belum Siap", "Sebagian fungsi di src/logic/ belum selesai diimplementasikan di branch ini.")
         st["hasil"] = {"anggota": hasil, "kuota": kuota, "rekap": rekap}; render_hasil()
 
+    def muat_gui():
+        data = muat_data(BERKAS_DATA)
+        if data is None:
+            return messagebox.showwarning("Peringatan", f"Data belum tersedia di {BERKAS_DATA}.")
+
+        kriteria, skor_min, jobs, anggota = data
+        st["kriteria"] = kriteria
+        st["skor_min"] = skor_min
+        st["jobdesc"] = jobs
+        st["anggota"] = anggota
+        st["skor_draft"] = [3] * len(kriteria)
+        sinkron_kriteria()
+        pilih_min(skor_min)
+        messagebox.showinfo("Berhasil", "Data berhasil dimuat.")
+
+    def simpan_gui():
+        if not st["kriteria"]:
+            return messagebox.showwarning("Peringatan", "Belum ada data untuk disimpan.")
+        simpan_data(BERKAS_DATA, st["kriteria"], st["skor_min"], st["jobdesc"], st["anggota"])
+        messagebox.showinfo("Berhasil", f"Data berhasil disimpan ke {BERKAS_DATA}.")
+
     btn_toggle = tombol(aksi_h, "Lihat Teks format_rekap()", lambda: (st.update(mode_teks=not st["mode_teks"]), render_hasil()))
     btn_toggle.pack(side=tk.LEFT, padx=(0, 6))
+    tombol(aksi_h, "Muat", muat_gui).pack(side=tk.LEFT, padx=(0, 6))
+    tombol(aksi_h, "Simpan", simpan_gui).pack(side=tk.LEFT, padx=(0, 6))
     tombol(aksi_h, "Bagi Tugas", bagi_tugas, gaya="utama").pack(side=tk.LEFT)
     tandai_aktif(btn_urg, 1); tandai_aktif(btn_flt, 0)
     render_kriteria(); render_form_skor(); render_anggota(); pilih_min(3)

@@ -11,7 +11,11 @@ Fungsi di sini TIDAK boleh print/input; cukup return hasilnya.
 # 1) validasi_skor
 # ---------------------------------------------------------------
 def validasi_skor(nilai):
-    if not isinstance(nilai, bool) and not isinstance(nilai, int) and not isinstance(nilai, str):
+    if isinstance(nilai, bool):
+        return False
+    if not isinstance(nilai, (int, str)):
+        return False
+    if isinstance(nilai, str) and (nilai.strip() == "" or not nilai.strip().isdigit()):
         return False
     try:
         skor = int(nilai)
@@ -88,6 +92,7 @@ if __name__ == "__main__":
     cek("skor 6", validasi_skor, ("6",), False)
     cek("skor 'abc'", validasi_skor, ("abc",), False)
     cek("skor '3.5'", validasi_skor, ("3.5",), False)
+    cek("skor boolean", validasi_skor, (True,), False)
 
     def _nama_skor(baris, n):
         h = parse_baris_anggota(baris, n)
