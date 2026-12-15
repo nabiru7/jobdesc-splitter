@@ -26,7 +26,10 @@ def hitung_total_skor(skor_list):
     #
     # Pikirkan: pada tugasmu, wadahnya diisi dengan apa, dan kapan?
     # (Python punya sum(), tapi coba dulu pakai for supaya paham polanya.)
-    raise NotImplementedError
+    total = 0
+    for skor in skor_list:
+        total = total + skor
+    return total
 
 
 # ---------------------------------------------------------------
@@ -42,7 +45,9 @@ def hitung_kuota_maks(jml_job, jml_member):
     #
     # CONTOH SERUPA: berapa lembar kertas untuk 25 soal bila 10 soal per lembar?
     #   lembar = (25 + 10 - 1) // 10     # hasil 3, bukan 2
-    raise NotImplementedError
+    if jml_member <= 0:
+        return 0
+    return (jml_job + jml_member - 1) // jml_member
 
 
 # ---------------------------------------------------------------
@@ -69,7 +74,21 @@ def urutkan_jobdesc(daftar_jobdesc):
     #   "kiri lebih besar dari kanan menurut (urgensi, lalu id_skill)".
     #   Python bisa membandingkan tuple: (1, 5) < (2, 1) -> True ; (1, 5) < (1, 7) -> True
     #   Coba ketik itu di terminal Python untuk melihatnya sendiri.
-    raise NotImplementedError
+    data = daftar_jobdesc[:]
+    n = len(data)
+
+    for putaran in range(n - 1):
+        tukar = False
+        for i in range(n - 1 - putaran):
+            kiri = (data[i]["urgensi"], data[i]["id_skill"])
+            kanan = (data[i + 1]["urgensi"], data[i + 1]["id_skill"])
+            if kiri > kanan:
+                data[i], data[i + 1] = data[i + 1], data[i]
+                tukar = True
+        if not tukar:
+            break
+
+    return data
 
 
 if __name__ == "__main__":
