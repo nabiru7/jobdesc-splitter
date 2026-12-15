@@ -26,6 +26,8 @@ python src/gui.py      # versi tampilan (GUI)
 python src/cli.py      # versi terminal
 ```
 
+Panduan workflow lengkap dan contoh penggunaan tersedia di [Cara Pakai Jobdesc Splitter](docs/CARA_PAKAI.md).
+
 > Pengguna Linux: jika tkinter belum ada, jalankan `sudo apt install python3-tk`.
 
 ## Struktur Folder
