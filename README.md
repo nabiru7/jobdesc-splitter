@@ -1,15 +1,28 @@
 # Pembagi Jobdesc Tim
 
-Aplikasi sederhana berbasis **Python + tkinter** untuk membagi tugas (jobdesc) kepada anggota tim secara otomatis. Pembagian didasarkan pada prioritas kemampuan, skor minimal kompetensi, dan kesetaraan beban kerja.
+Aplikasi sederhana berbasis **Python + tkinter** untuk membagi tugas (jobdesc) kepada anggota tim secara otomatis. Jobdesc diproses berdasarkan urgensi; jika urgensinya sama, urutan prioritas kemampuan menentukan jobdesc yang diproses lebih dulu. Pemilihan anggota mempertimbangkan skor skill yang dibutuhkan dan pemerataan beban kerja.
 
 Proyek ini dibuat untuk **Tugas Besar Pemrograman Dasar**, Teknik Komputer, UPI Kampus Cibiru.
 
 ## Fitur
 
-- Rancangan pembagian berdasarkan prioritas kemampuan dan urgensi jobdesc (1 = kritikal sampai 3 = pendukung)
+- Pengurutan jobdesc berdasarkan urgensi (1 = kritikal sampai 3 = pendukung), lalu prioritas kemampuan jika urgensinya sama
 - Seleksi kandidat dengan kuota, skor kompetensi minimal, pemerataan beban, dan tie-breaker total skor
 - Validasi skor 1-5 dan pembuatan rekap dengan bar, contoh `[■■■■□] 4/5`
 - Format penyimpanan lokal dirancang dengan pemisah `|`; modul relasi tim (+/- 0,5) masih dalam pengembangan
+
+Prioritas kemampuan hanya menentukan **urutan pemrosesan jobdesc** saat urgensinya sama; prioritas ini tidak menambah skor anggota. Anggota dipilih berdasarkan skor pada skill yang dibutuhkan oleh jobdesc tersebut.
+
+## Alur Kalkulasi Pembagian
+
+1. Aplikasi menghitung kuota maksimal per anggota dengan rumus pembulatan ke atas: `(jumlah jobdesc + jumlah anggota - 1) // jumlah anggota`.
+2. Jobdesc diurutkan berdasarkan urgensi terkecil lebih dulu (`1` kritikal, `2` penting, `3` pendukung). Jika urgensinya sama, skill yang lebih atas dalam daftar prioritas diproses lebih dulu.
+3. Untuk setiap jobdesc, anggota yang sudah mencapai kuota dikeluarkan dari kandidat.
+4. Dari kandidat yang tersisa, aplikasi memilih anggota dengan skor tertinggi pada skill jobdesc. Jika tidak ada yang mencapai skor minimal, skor tertinggi tetap dipilih dan hasilnya ditandai **Butuh Pendampingan**.
+5. Jika skor skill tertinggi dimiliki beberapa anggota, pemutus seri berturut-turut adalah jumlah tugas paling sedikit, total skor semua skill paling rendah, lalu urutan input paling awal.
+6. Jobdesc diberikan kepada pemenang, jumlah tugasnya bertambah, lalu proses berlanjut ke jobdesc berikutnya.
+
+Prioritas urgensi dan kemampuan dapat memengaruhi hasil pembagian secara tidak langsung karena jobdesc yang diproses lebih dulu mengubah beban tugas dan kuota yang tersisa. Prioritas tersebut bukan bonus skor anggota. Rincian workflow dan contoh tersedia di [panduan cara pakai](docs/CARA_PAKAI.md).
 
 ## Teknologi
 

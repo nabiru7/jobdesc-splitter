@@ -176,11 +176,11 @@ def buat_gui(root):
     p_kiri, p_kanan = kartu(dua), kartu(dua)
     p_kiri.grid(row=0, column=0, sticky="nsew", padx=(0, 6)); p_kanan.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
     lbl(p_kiri, "Pilih Cepat / Tambah Custom", font=F_TITLE).pack(anchor="w")
-    lbl(p_kiri, "Klik kemampuan bawaan untuk langsung memasukkan ke daftar prioritas.", fg="muted", wraplength=340, justify="left").pack(anchor="w", pady=(2, 10))
+    lbl(p_kiri, "Klik kemampuan bawaan untuk menambahkannya. Urutannya dipakai saat jobdesc memiliki urgensi yang sama; tidak menambah skor anggota.", fg="muted", wraplength=340, justify="left").pack(anchor="w", pady=(2, 10))
     grid_p = box(p_kiri, fill=tk.X); grid_p.columnconfigure((0, 1), weight=1, uniform="pr")
     lbl(p_kiri, "Kemampuan Custom:", fg="muted", font=F_BOLD).pack(anchor="w", pady=(14, 4))
     row_k = box(p_kiri, fill=tk.X)
-    _, lbl_jml_k = judul_baris(p_kanan, "Urutan Prioritas Aktif (0)", "Atas = paling prioritas")
+    _, lbl_jml_k = judul_baris(p_kanan, "Urutan Prioritas Aktif (0)", "Dipakai jika urgensi sama")
     scr_k = area_scroll(p_kanan, bg=W["card"])
 
     # Perbarui dropdown skill, form skor anggota, dan kartu saat daftar kemampuan berubah
@@ -334,7 +334,10 @@ def buat_gui(root):
     aksi_h, wadah_h = box(bar_h, side=tk.RIGHT), box(tab4, bg=W["bg"], fill=tk.BOTH, expand=True)
 
     def render_hasil():
-        kuota_str = "-" if st["hasil"] is None else f"{st['hasil']['kuota']} tugas/orang"
+        kuota = st["hasil"]["kuota"] if st["hasil"] is not None else (
+            hitung_kuota_maks(len(st["jobdesc"]), len(st["anggota"])) if st["anggota"] else None
+        )
+        kuota_str = "-" if kuota is None else f"{kuota} tugas/orang"
         lbl_metrik.config(text=f"Anggota: {len(st['anggota'])}   |   Jobdesc: {len(st['jobdesc'])}   |   Kuota Maks: {kuota_str}   |   Skor Minimal: {st['skor_min']}/5")
         btn_toggle.config(text="Lihat Mode Card" if st["mode_teks"] else "Lihat Teks format_rekap()")
         bersihkan(wadah_h)

@@ -38,7 +38,7 @@ Tambahkan kemampuan yang dimiliki tim, misalnya:
 - Desain UI
 - Dokumentasi
 
-Urutan kemampuan menentukan `id_skill`. Urutan pertama memiliki indeks 0, urutan kedua indeks 1, dan seterusnya.
+Urutan kemampuan menentukan `id_skill` sekaligus prioritas pemrosesan jobdesc. Jika dua jobdesc memiliki urgensi yang sama, jobdesc yang membutuhkan kemampuan dengan posisi lebih atas akan diproses lebih dulu. Prioritas kemampuan hanya mengatur urutan tugas, bukan menambah skor anggota.
 
 ### 2. Pilih skor minimal kompetensi
 
@@ -67,7 +67,13 @@ Urgensi:
 - `2`: penting
 - `3`: pendukung
 
-Pemrosesan dilakukan berdasarkan urgensi terkecil terlebih dahulu, lalu urutan skill berdasarkan daftar kemampuan.
+Jobdesc diurutkan dengan aturan:
+
+1. Urgensi terkecil lebih dulu: `1` (kritikal), lalu `2` (penting), lalu `3` (pendukung).
+2. Jika urgensinya sama, skill yang posisinya lebih atas di daftar kemampuan diproses lebih dulu.
+3. Jika urgensi dan skill sama, urutan jobdesc saat dimasukkan tetap dipertahankan.
+
+Contoh: jika Python berada di atas Desain UI, dua jobdesc berurgensi 1 yang membutuhkan Python dan Desain UI akan memproses jobdesc Python lebih dulu. Ini tidak berarti anggota dengan skor Python mendapat bonus nilai. Untuk setiap jobdesc, anggota tetap dipilih berdasarkan skor skill yang dibutuhkan jobdesc itu, lalu aturan pemerataan beban dan pemutus seri.
 
 ### 4. Tambahkan anggota
 
@@ -96,11 +102,13 @@ Pada CLI, aplikasi akan memproses data setelah semua input selesai dan menampilk
 Urutan penentuan kandidat adalah:
 
 1. Buang anggota yang sudah mencapai kuota maksimal.
-2. Pilih anggota yang skor skill-nya memenuhi minimum.
-3. Jika tidak ada yang memenuhi minimum, pilih kandidat tersisa dengan skor tertinggi pada skill tersebut dan tandai butuh pendampingan.
-4. Pilih anggota dengan jumlah tugas paling sedikit.
-5. Pilih anggota dengan total skor seluruh kemampuan paling rendah.
-6. Jika masih seri, pilih urutan input anggota paling awal.
+2. Dari kandidat tersisa, pertimbangkan anggota yang skor skill-nya memenuhi skor minimal. Jika ada, pilih skor skill tertinggi di antara mereka.
+3. Jika tidak ada kandidat yang memenuhi skor minimal, pilih skor skill tertinggi dari seluruh kandidat tersisa dan tandai tugasnya **Butuh Pendampingan**.
+4. Jika skor skill tertinggi dimiliki beberapa kandidat, pilih anggota dengan jumlah tugas paling sedikit.
+5. Jika masih seri, pilih anggota dengan total skor seluruh kemampuan paling rendah.
+6. Jika masih seri, pilih anggota yang urutan inputnya paling awal.
+
+Pemenang menerima jobdesc dan jumlah tugasnya bertambah satu. Proses ini diulang untuk jobdesc berikutnya. Karena alokasi dilakukan berurutan, jobdesc yang diproses lebih awal dapat memengaruhi pembagian jobdesc berikutnya melalui perubahan beban tugas dan kuota. Prioritas urgensi maupun kemampuan tidak menambahkan bonus ke skor anggota.
 
 Kuota maksimal dihitung dengan pembulatan ke atas:
 
