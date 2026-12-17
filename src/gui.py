@@ -42,10 +42,7 @@ GAYA_BTN = {
     "sekunder": {"bg": W["subtle"], "fg": W["text"], "activebackground": "#DCE0E6", "activeforeground": W["text"], "font": F_UI},
 }
 
-# ==============================================================================
 # 1. FUNGSI BANTU BIKIN KOMPONEN UI (dipakai ulang di halaman 1 sampai 4)
-# ==============================================================================
-
 # Hapus semua isi di dalam frame dulu sebelum kita gambar ulang daftarnya biar tidak numpuk
 def bersihkan(p):
     for c in p.winfo_children(): c.destroy()
@@ -148,9 +145,7 @@ def render_grid_cards(p, items, pesan_kosong, render_item):
         render_item(card, idx, item)
 
 
-# ==============================================================================
 # FUNGSI UTAMA BIKIN JENDELA & 4 HALAMAN (TAB) APLIKASI
-# ==============================================================================
 def buat_gui(root):
     # Atur judul jendela, ukuran awal, ukuran minimal, dan warna latar aplikasi
     root.title("Jobdesc Splitter"); root.geometry("900x640"); root.minsize(760, 520); root.configure(bg=W["bg"])
@@ -176,9 +171,7 @@ def buat_gui(root):
     def reset_hasil():
         st["hasil"] = None; render_hasil()
 
-    # ==========================================================================
     # 2. HALAMAN 1 (TAB KEMAMPUAN): Atur Skor Minimal & Daftar Skill Prioritas
-    # ==========================================================================
 
     # Kartu paling atas di halaman 1: buat atur batas skor minimal kompetensi
     k_min = kartu(tab1, fill=tk.X, pady=(0, 10))
@@ -262,9 +255,7 @@ def buat_gui(root):
             tombol(row, "Turun", lambda i=idx: ubah_kriteria(i, 1), padx=7, pady=2, state="disabled" if idx == len(st["kriteria"]) - 1 else "normal").pack(side=tk.RIGHT, padx=(4, 0))
             tombol(row, "Naik", lambda i=idx: ubah_kriteria(i, -1), padx=7, pady=2, state="disabled" if idx == 0 else "normal").pack(side=tk.RIGHT)
 
-    # ==========================================================================
     # 3. HALAMAN 2 (TAB JOBDESC): Form Tambah Tugas & Daftar Jobdesc + Filter
-    # ==========================================================================
 
     # Kartu form atas di halaman 2: buat isi nama jobdesc, pilih skill, dan pilih urgensi
     f_job = kartu(tab2, fill=tk.X, pady=(0, 10))
@@ -315,9 +306,7 @@ def buat_gui(root):
             # Tombol Hapus di ujung kanan tiap baris jobdesc
             tombol(row, "Hapus", lambda i=idx: (st["jobdesc"].pop(i), render_jobdesc(), reset_hasil()), gaya="bahaya", padx=8, pady=2).pack(side=tk.RIGHT)
 
-    # ==========================================================================
     # 4. HALAMAN 3 (TAB ANGGOTA): Form Input/Edit Skor & Kartu Anggota Tim
-    # ==========================================================================
 
     # Kartu form atas di halaman 3: buat nambah anggota baru atau edit anggota yang dipilih
     f_ang = kartu(tab3, fill=tk.X, pady=(0, 10))
@@ -389,9 +378,7 @@ def buat_gui(root):
                 lbl(bs, buat_bar(a["skor"][k_i] if k_i < len(a["skor"]) else 1), font=F_MONO).pack(side=tk.RIGHT)
         render_grid_cards(scr_a, st["anggota"], "Belum ada anggota. Tambahkan anggota pertama lewat form di atas.", _isi)
 
-    # ==========================================================================
     # 5. HALAMAN 4 (TAB HASIL): Info Ringkasan, Tombol Aksi, & Hasil Pembagian
-    # ==========================================================================
 
     # Bar paling atas di halaman 4: info jumlah anggota/jobdesc/kuota di kiri, tombol aksi di kanan
     bar_h = kartu(tab4, fill=tk.X, pady=(0, 10))
